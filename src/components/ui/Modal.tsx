@@ -42,7 +42,10 @@ export function Modal({ open, onClose, title, description, children, size = 'md'
   return (
     <AnimatePresence>
       {open && (
-        <div className="fixed inset-0 z-50 flex items-end justify-center sm:items-center sm:p-4">
+        <div
+          key="modal"
+          className="fixed inset-0 z-50 flex items-end justify-center sm:items-center sm:p-4"
+        >
           <motion.div
             className="absolute inset-0 bg-ink/40 backdrop-blur-[2px]"
             initial={{ opacity: 0 }}

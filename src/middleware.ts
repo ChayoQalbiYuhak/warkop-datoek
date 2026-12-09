@@ -5,7 +5,7 @@ const PUBLIC_PAGES = ['/login'];
 const PUBLIC_APIS = ['/api/auth/login', '/api/auth/logout'];
 
 const OWNER_PREFIXES = ['/master-menu', '/akun-kasir', '/api/menu', '/api/users'];
-const KASIR_PREFIXES = ['/kasir'];
+const KASIR_PREFIXES = ['/kasir', '/api/pos'];
 
 function isPrefixed(pathname: string, prefixes: string[]) {
   return prefixes.some((prefix) => pathname === prefix || pathname.startsWith(`${prefix}/`));

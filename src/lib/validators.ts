@@ -104,3 +104,28 @@ export const cashierUpdateSchema = z
   .refine((value) => Object.keys(value).length > 0, {
     message: 'Tidak ada data yang diubah.'
   });
+
+export const transactionCreateSchema = z.object({
+  items: z
+    .array(
+      z.object({
+        menuId: z.string().regex(/^\d+$/, 'Menu tidak valid.'),
+        kuantitas: z.coerce
+          .number({ invalid_type_error: 'Kuantitas harus berupa angka.' })
+          .int('Kuantitas harus bilangan bulat.')
+          .positive('Kuantitas minimal 1.')
+          .max(99, 'Kuantitas maksimal 99 per menu.')
+      })
+    )
+    .min(1, 'Pesanan masih kosong.')
+    .max(50, 'Maksimal 50 jenis menu dalam satu transaksi.'),
+  metodePembayaran: z.enum(['cash', 'qris'], {
+    errorMap: () => ({ message: 'Metode pembayaran tidak valid.' })
+  }),
+  jumlahBayar: z.coerce
+    .number({ invalid_type_error: 'Jumlah bayar harus berupa angka.' })
+    .max(9_999_999_999.99, 'Jumlah bayar terlalu besar.')
+    .optional()
+});
+
+export const TRANSACTION_DATE_PATTERN = /^\d{4}-\d{2}-\d{2}$/;

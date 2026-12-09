@@ -26,3 +26,25 @@ input[type='date']::-webkit-calendar-picker-indicator {
   opacity: 0.55;
   cursor: pointer;
 }
+
+@media print {
+  body * {
+    visibility: hidden;
+  }
+
+  .print-receipt,
+  .print-receipt * {
+    visibility: visible;
+  }
+
+  .print-receipt {
+    position: fixed;
+    left: 0;
+    top: 0;
+    box-shadow: none !important;
+  }
+
+  @page {
+    margin: 4mm;
+  }
+}

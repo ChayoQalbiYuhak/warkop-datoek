@@ -1,9 +1,21 @@
 # Warkop Datoek — Sistem Informasi Manajemen Kasir & Inventaris
 
 Aplikasi web untuk membantu operasional Warkop Datoek: autentikasi berbasis peran
-(`owner` / `kasir`), pengelolaan master menu, dan pengelolaan akun kasir.
+(`owner` / `kasir`), pengelolaan master menu, pengelolaan akun kasir, POS, dan
+riwayat transaksi.
 
 Dokumen perencanaan: [`sprint_planning_warkop_datoek.md`](./sprint_planning_warkop_datoek.md)
+
+## Fitur Saat Ini
+
+- **Owner** — master menu (tambah/ubah/nonaktifkan), akun kasir
+  (tambah/ubah/nonaktifkan), dan riwayat transaksi.
+- **Kasir** — POS: pilih menu, atur kuantitas, bayar tunai/QRIS, cetak struk,
+  dan lihat riwayat transaksi.
+- Harga dan total transaksi dihitung ulang di server lalu disimpan sebagai
+  snapshot (`nama_menu_snapshot`, `harga_satuan`), sehingga perubahan master menu
+  tidak mengubah riwayat lama.
+- QRIS diverifikasi manual oleh kasir (belum memakai payment gateway).
 
 ## Tech Stack
 
@@ -26,7 +38,8 @@ Dokumen perencanaan: [`sprint_planning_warkop_datoek.md`](./sprint_planning_wark
    cp .env.example .env
    ```
 
-   - `DATABASE_URL` — connection string PostgreSQL (Supabase/Neon).
+   - `DATABASE_URL` — connection string PostgreSQL untuk runtime.
+   - `DIRECT_URL` — connection string langsung / session pooler untuk migrasi & seed.
    - `AUTH_SECRET` — minimal 32 karakter acak:
 
      ```bash
@@ -53,6 +66,49 @@ Dokumen perencanaan: [`sprint_planning_warkop_datoek.md`](./sprint_planning_wark
    ```
 
    Buka http://localhost:3000
+
+## Menghubungkan Supabase
+
+1. Buka project Supabase → tombol **Connect** (kanan atas) → **ORMs** → **Prisma**.
+2. Salin dua nilai berikut:
+   - `DATABASE_URL` — transaction pooler (port `6543`, ada `?pgbouncer=true`).
+   - `DIRECT_URL` — session pooler (port `5432`).
+3. Ganti `[YOUR-PASSWORD]` dengan **database password** project (bukan publishable/anon key).
+   Jika lupa, reset di **Project Settings → Database → Reset database password**.
+4. Tempel ke `.env`, lalu jalankan:
+
+   ```bash
+   npm run db:deploy
+   npm run db:seed
+   ```
+
+5. Untuk pengembangan lokal, koneksi langsung `db.<project-ref>.supabase.co:5432`
+   juga bisa dipakai sebagai `DATABASE_URL` dan `DIRECT_URL` (butuh IPv6).
+
+> Publishable key (`sb_publishable_...`) **tidak dipakai** untuk koneksi Prisma.
+> Key itu hanya untuk Supabase SDK/Storage/Realtime. Jangan pernah memakai
+> `service_role`/secret key di browser.
+
+Migrasi `20261210000001_supabase_rls` mengaktifkan Row Level Security dan mencabut
+akses role `anon`/`authenticated` pada lima tabel aplikasi, sehingga data tidak
+bisa dibaca lewat PostgREST memakai publishable key. Aplikasi tetap berjalan
+karena Prisma terhubung sebagai role `postgres` yang melewati RLS.
+
+## Deploy ke Vercel
+
+1. Push repository ke GitHub, lalu **Import Project** di Vercel.
+2. Tambahkan Environment Variables untuk Production (dan Preview):
+
+   | Key | Nilai |
+   | :--- | :--- |
+   | `DATABASE_URL` | transaction pooler Supabase (port `6543`, `?pgbouncer=true&connection_limit=1`) |
+   | `DIRECT_URL` | session pooler Supabase (port `5432`) |
+   | `AUTH_SECRET` | string acak minimal 32 karakter |
+
+3. Deploy. Build memakai `prisma generate && next build` (tidak butuh akses DB saat build).
+4. Setiap ada perubahan skema, jalankan `npm run db:deploy` dari lokal ke database
+   Supabase **sebelum** deploy versi baru.
+5. `.env` tidak ikut ter-commit; isi variabel hanya lewat dashboard Vercel.
 
 ## Akun Awal (dari seed)
 
@@ -86,20 +142,52 @@ src/
 │  ├─ (dashboard)/          # Layout + guard sesi
 │  │  ├─ master-menu/       # CRUD menu (soft delete)
 │  │  ├─ akun-kasir/        # CRUD akun kasir (nonaktifkan)
-│  │  └─ kasir/             # Placeholder POS (Sprint 2)
-│  └─ api/                  # Route handler auth, menu, users
-├─ components/              # UI, layout, menu, users
-├─ lib/                     # Prisma, session, guard, validasi
+│  │  ├─ kasir/             # POS + pembayaran + struk
+│  │  └─ riwayat/           # Riwayat & detail transaksi
+│  └─ api/                  # Route handler auth, menu, users, pos, transaksi
+├─ components/
+│  ├─ ui/                   # Button, Modal, input, dsb.
+│  ├─ menu/ user/ layout/   # Sprint 1
+│  ├─ pos/                  # POS, keranjang, pembayaran, struk
+│  └─ transactions/         # Tabel & detail riwayat
+├─ hooks/usePosCart.ts      # State keranjang POS
+├─ lib/                     # Prisma, session, guard, validasi, serializer
 └─ middleware.ts            # Proteksi route & API per peran
 prisma/
 ├─ schema.prisma            # 5 entitas utama
-├─ migrations/              # SQL migrasi
+├─ migrations/              # SQL migrasi + RLS Supabase
 └─ seed.ts                  # Data awal
 ```
+
+## Alur POS & Transaksi
+
+1. Kasir membuka `/kasir`, memilih menu (hanya menu aktif yang tampil), lalu
+   mengatur kuantitas di panel pesanan.
+2. Tekan **Bayar**, pilih **Tunai** (uang diterima harus ≥ total, kembalian
+   dihitung otomatis) atau **QRIS** (kasir mencentang konfirmasi manual).
+3. `POST /api/transaksi` menyimpan header + detail dalam satu operasi atomik.
+   Server memvalidasi menu aktif, menghitung ulang harga/subtotal/total dengan
+   `Prisma.Decimal`, dan menolak permintaan yang tidak valid.
+4. Setelah berhasil, struk 58 mm dapat dicetak lewat dialog print browser.
+   Transaksi langsung muncul di `/riwayat` (filter tanggal/kata kunci).
+
+| Endpoint | Akses | Fungsi |
+| :--- | :--- | :--- |
+| `POST /api/auth/login` · `POST /api/auth/logout` | publik / sesi | Autentikasi |
+| `/api/menu` | owner | CRUD master menu |
+| `/api/users` | owner | CRUD akun kasir |
+| `/api/pos/menu` | kasir | Daftar menu aktif untuk POS |
+| `POST /api/transaksi` | kasir | Simpan transaksi |
+| `GET /api/transaksi` | owner + kasir | Riwayat transaksi (`?date=YYYY-MM-DD`, `?q=`) |
 
 ## Aturan Penting
 
 - Menu dan akun kasir **tidak dihapus permanen**; gunakan status `is_active`.
 - Harga menggunakan `NUMERIC(12,2)` dan divalidasi > 0 di server.
+- Transaksi hanya boleh dibuat oleh kasir; owner hanya membaca riwayat.
+- Harga, nama menu, subtotal, dan total transaksi selalu dihitung ulang di server
+  dan disimpan sebagai snapshot, bukan dipercaya dari client.
+- Pembayaran tunai mensyaratkan `jumlah_bayar >= total`; QRIS dicatat sebesar
+  total setelah konfirmasi manual kasir.
 - Password di-hash bcrypt dan tidak pernah dikembalikan oleh API.
 - Hak akses diperiksa di middleware dan di setiap Route Handler.
