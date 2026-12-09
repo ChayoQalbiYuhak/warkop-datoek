@@ -1,0 +1,28 @@
+# Folder referensi lokal
+Referensi - Design/
+
+# Dependencies
+node_modules/
+
+# Next.js build & cache
+.next/
+out/
+build/
+*.tsbuildinfo
+
+# Vercel
+.vercel/
+
+# Environment variables (database URL, API keys, dll.)
+.env
+.env*.local
+
+# Logs
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# File sistem operasi
+.DS_Store
+Thumbs.db
