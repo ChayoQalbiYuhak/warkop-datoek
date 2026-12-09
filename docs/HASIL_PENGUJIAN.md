@@ -128,6 +128,7 @@ setelah idle dapat lebih lambat karena connection pooler.
 | Query laporan bisa terasa lambat saat pertama dibuka | Indikator loading perlu jelas | Skeleton dan debounce 200 ms ditambahkan pada halaman laporan |
 | `SegmentedControl` tidak mendukung nilai tanpa pilihan aktif | Periode kustom tidak bisa ditampilkan | Tipe nilai diubah menjadi `T | null`; preset kustom menonaktifkan seluruh segmen |
 | Build gagal `EPERM query_engine-windows.dll.node` saat dev server aktif | Build tidak dapat dijalankan | Hentikan dev server sebelum `npm run build` (sudah didokumentasikan di README) |
+| Ikon mata ganda pada input password di Microsoft Edge | Membingungkan karena ada dua tombol reveal | Tombol reveal bawaan Edge disembunyikan lewat `::-ms-reveal`; tombol mata aplikasi tetap dipakai |
 
 ## 6. Pembersihan Data Uji
 

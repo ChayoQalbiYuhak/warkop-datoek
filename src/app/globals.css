@@ -27,6 +27,13 @@ input[type='date']::-webkit-calendar-picker-indicator {
   cursor: pointer;
 }
 
+/* Edge/IE menampilkan tombol reveal password bawaan. Aplikasi sudah punya
+   tombol mata sendiri, jadi ikon bawaan disembunyikan agar tidak dobel. */
+input[type='password']::-ms-reveal,
+input[type='password']::-ms-clear {
+  display: none;
+}
+
 @media print {
   body {
     background: #fff;
