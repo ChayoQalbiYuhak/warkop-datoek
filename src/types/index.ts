@@ -59,7 +59,8 @@ export interface CartItem {
 
 export interface TransactionLine {
   id: string;
-  menuId: string;
+  /** null jika menu asal sudah dihapus dari master menu. */
+  menuId: string | null;
   namaMenu: string;
   hargaSatuan: number;
   kuantitas: number;

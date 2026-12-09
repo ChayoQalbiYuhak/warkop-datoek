@@ -1,7 +1,7 @@
 'use client';
 
 import React from 'react';
-import { PencilIcon } from 'lucide-react';
+import { PencilIcon, Trash2Icon } from 'lucide-react';
 import { MenuThumb } from '@/components/ui/MenuThumb';
 import { Toggle } from '@/components/ui/Toggle';
 import { formatRupiah } from '@/utils/currency';
@@ -11,9 +11,10 @@ interface MenuTableProps {
   items: MenuItem[];
   onToggle: (item: MenuItem) => void;
   onEdit: (item: MenuItem) => void;
+  onDelete: (item: MenuItem) => void;
 }
 
-export function MenuTable({ items, onToggle, onEdit }: MenuTableProps) {
+export function MenuTable({ items, onToggle, onEdit, onDelete }: MenuTableProps) {
   return (
     <>
       <table className="hidden w-full text-left text-sm md:table">
@@ -81,6 +82,14 @@ export function MenuTable({ items, onToggle, onEdit }: MenuTableProps) {
                   >
                     <PencilIcon className="size-4" />
                   </button>
+                  <button
+                    type="button"
+                    onClick={() => onDelete(item)}
+                    aria-label={`Hapus ${item.namaMenu}`}
+                    className="grid size-11 place-items-center rounded-full text-ink-soft transition-colors hover:bg-brand-soft hover:text-brand"
+                  >
+                    <Trash2Icon className="size-4" />
+                  </button>
                 </div>
               </td>
             </tr>
@@ -116,14 +125,24 @@ export function MenuTable({ items, onToggle, onEdit }: MenuTableProps) {
                 </span>
               </div>
             </div>
-            <button
-              type="button"
-              onClick={() => onEdit(item)}
-              aria-label={`Edit ${item.namaMenu}`}
-              className="grid size-11 shrink-0 place-items-center rounded-full text-ink-soft transition-colors hover:bg-cream hover:text-ink"
-            >
-              <PencilIcon className="size-4" />
-            </button>
+            <div className="flex shrink-0 items-center gap-1">
+              <button
+                type="button"
+                onClick={() => onEdit(item)}
+                aria-label={`Edit ${item.namaMenu}`}
+                className="grid size-11 place-items-center rounded-full text-ink-soft transition-colors hover:bg-cream hover:text-ink"
+              >
+                <PencilIcon className="size-4" />
+              </button>
+              <button
+                type="button"
+                onClick={() => onDelete(item)}
+                aria-label={`Hapus ${item.namaMenu}`}
+                className="grid size-11 place-items-center rounded-full text-ink-soft transition-colors hover:bg-brand-soft hover:text-brand"
+              >
+                <Trash2Icon className="size-4" />
+              </button>
+            </div>
           </li>
         ))}
       </ul>

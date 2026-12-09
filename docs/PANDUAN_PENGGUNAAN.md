@@ -44,7 +44,7 @@ Akun awal dari seed:
 
 | Fitur | Owner | Kasir |
 | :--- | :---: | :---: |
-| Master Menu (tambah/ubah/nonaktifkan) | ✅ | — |
+| Master Menu (tambah/ubah/nonaktifkan/hapus) | ✅ | — |
 | Akun Kasir (tambah/ubah/nonaktifkan) | ✅ | — |
 | Kasir / POS dan pembayaran | — | ✅ |
 | Riwayat transaksi | ✅ | ✅ |
@@ -111,9 +111,17 @@ Kasir tidak dapat mengubah status pembelian; status hanya dapat divalidasi owner
 1. Buka **Master Menu**.
 2. Tekan **Tambah Menu** untuk membuat menu baru: nama, kategori, harga, dan
    deskripsi (opsional).
-3. Gunakan tombol ubah untuk memperbarui data.
-4. Gunakan tombol nonaktifkan agar menu tidak muncul di POS. Menu tidak dihapus
-   permanen sehingga riwayat lama tetap aman.
+3. Tekan ikon **pensil** untuk memperbarui nama, kategori, harga, atau foto menu.
+4. Gunakan toggle **Tersedia** untuk menonaktifkan menu sementara. Menu nonaktif
+   tidak tampil di POS, tetapi datanya tetap ada dan bisa diaktifkan kembali.
+5. Tekan ikon **tempat sampah** untuk menghapus menu dari daftar. Konfirmasi
+   terlebih dahulu. Menu yang dihapus tidak tampil lagi di master menu maupun
+   POS.
+
+> Menghapus menu **tidak menghilangkan riwayat transaksi**. Detail transaksi
+> menyimpan snapshot nama dan harga saat transaksi terjadi, sehingga struk,
+> riwayat, dan laporan lama tetap utuh. Gunakan **nonaktifkan** jika menu hanya
+> ingin disembunyikan sementara.
 
 Kategori yang tersedia: **Kopi**, **Non-Kopi**, **Makanan**, **Snack**.
 
@@ -193,6 +201,10 @@ login.
 
 **Menu tidak muncul di POS.**
 Menu mungkin nonaktif. Owner dapat mengaktifkannya kembali lewat **Master Menu**.
+
+**Apakah menghapus menu menghilangkan riwayat transaksi?**
+Tidak. Riwayat memakai snapshot nama dan harga saat transaksi dibuat, jadi struk
+dan laporan lama tetap utuh meskipun menu sudah dihapus.
 
 **Tombol bayar tidak aktif.**
 Untuk tunai, uang diterima harus ≥ total. Untuk QRIS, centang konfirmasi manual

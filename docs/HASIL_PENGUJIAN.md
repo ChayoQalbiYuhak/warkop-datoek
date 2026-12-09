@@ -93,6 +93,24 @@ data uji dihapus (lihat bagian 6).
 | AC-08 | Status stok selain `sudah_dibeli` | Ditolak `400` | ✅ Lulus |
 | AC-09 | Akses API tanpa sesi | Ditolak `401` | ✅ Lulus |
 
+### 3.4 Aksi Hapus Menu (Pembaruan)
+
+| ID | Skenario | Hasil yang Diharapkan | Hasil |
+| :--- | :--- | :--- | :--- |
+| MD-01 | Owner menekan ikon hapus pada daftar menu | Dialog konfirmasi tampil | ✅ Lulus |
+| MD-02 | Owner mengonfirmasi hapus | Menu hilang dari daftar dan POS | ✅ Lulus |
+| MD-03 | Menu yang sudah dipakai transaksi dihapus | Riwayat transaksi tetap ada dengan snapshot nama/harga | ✅ Lulus |
+| MD-04 | `menu_id` pada detail transaksi lama | Menjadi `NULL`, tidak memutus riwayat | ✅ Lulus |
+| MD-05 | Kasir `DELETE /api/menu/:id` | Ditolak `403` | ✅ Lulus |
+| MD-06 | Tanpa sesi `DELETE /api/menu/:id` | Ditolak `401` | ✅ Lulus |
+| MD-07 | ID menu tidak valid / tidak ditemukan | Ditolak `400` / `404` | ✅ Lulus |
+| MD-08 | Fitur lama tetap tersedia | Edit, toggle **Tersedia**, dan nonaktifkan tetap berjalan | ✅ Lulus |
+
+Perubahan skema: migrasi `20261210000002_menu_delete_set_null` membuat
+`detail_transaksi.menu_id` nullable dan relasi menu memakai `ON DELETE SET NULL`.
+Data uji transaksi untuk skenario ini sudah dihapus; transaksi pengguna lain tidak
+disentuh.
+
 ## 4. Pengujian Nonfungsional
 
 | Aspek | Metode | Hasil |

@@ -59,12 +59,24 @@ export async function PATCH(
   }
 }
 
-export async function DELETE() {
-  return NextResponse.json(
-    {
-      message:
-        'Menu tidak dihapus permanen. Gunakan status nonaktif agar riwayat transaksi tetap utuh.'
-    },
-    { status: 405 }
-  );
+/** Hapus menu dari master. Riwayat transaksi tetap utuh lewat snapshot. */
+export async function DELETE(
+  _request: Request,
+  { params }: { params: { id: string } }
+) {
+  const guard = await requireRole(['owner']);
+  if (!guard.ok) return guard.response;
+
+  const id = parseId(params.id);
+  if (!id) {
+    return NextResponse.json({ message: 'ID menu tidak valid.' }, { status: 400 });
+  }
+
+  const deleted = await prisma.menu.deleteMany({ where: { id } });
+
+  if (deleted.count === 0) {
+    return NextResponse.json({ message: 'Menu tidak ditemukan.' }, { status: 404 });
+  }
+
+  return NextResponse.json({ data: { id: id.toString() } });
 }

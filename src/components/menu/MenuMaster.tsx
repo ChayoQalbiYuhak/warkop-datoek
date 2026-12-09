@@ -27,6 +27,7 @@ export function MenuMaster() {
   const [formOpen, setFormOpen] = useState(false);
   const [editing, setEditing] = useState<MenuItem | null>(null);
   const [toDeactivate, setToDeactivate] = useState<MenuItem | null>(null);
+  const [toDelete, setToDelete] = useState<MenuItem | null>(null);
 
   const loadMenu = useCallback(async () => {
     try {
@@ -119,6 +120,32 @@ export function MenuMaster() {
     void updateActive(item, true);
   };
 
+  const handleDelete = async () => {
+    if (!toDelete) return;
+
+    const target = toDelete;
+    try {
+      const response = await fetch(`/api/menu/${target.id}`, { method: 'DELETE' });
+      if (response.status === 401) {
+        await forceLogoutAndRedirect(router);
+        return;
+      }
+
+      const result = await response.json().catch(() => ({}));
+      if (!response.ok) {
+        throw new Error(result.message ?? 'Gagal menghapus menu.');
+      }
+
+      setMenu((previous) => previous.filter((item) => item.id !== target.id));
+      setToDelete(null);
+      toast.success('Menu dihapus', {
+        description: `${target.namaMenu} dihapus dari daftar. Riwayat transaksi tetap aman.`
+      });
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : 'Gagal menghapus menu.');
+    }
+  };
+
   return (
     <div className="space-y-5">
       <div className="flex items-center gap-3 rounded-2xl bg-info-soft px-4 py-3 text-info">
@@ -189,6 +216,7 @@ export function MenuMaster() {
               setEditing(item);
               setFormOpen(true);
             }}
+            onDelete={setToDelete}
           />
         )}
       </section>
@@ -215,6 +243,15 @@ export function MenuMaster() {
           }
           setToDeactivate(null);
         }}
+      />
+
+      <ConfirmDialog
+        open={!!toDelete}
+        title="Hapus menu ini?"
+        description={`"${toDelete?.namaMenu ?? ''}" akan dihapus dari daftar menu dan layar kasir. Riwayat transaksi yang sudah ada tetap aman karena tersimpan sebagai snapshot.`}
+        confirmLabel="Ya, Hapus"
+        onCancel={() => setToDelete(null)}
+        onConfirm={handleDelete}
       />
     </div>
   );

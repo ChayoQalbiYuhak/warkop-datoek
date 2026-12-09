@@ -52,7 +52,7 @@ export function toTransaksiDto(
       .sort((a, b) => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0))
       .map((line) => ({
         id: line.id.toString(),
-        menuId: line.menuId.toString(),
+        menuId: line.menuId?.toString() ?? null,
         namaMenu: line.namaMenuSnapshot,
         hargaSatuan: Number(line.hargaSatuan),
         kuantitas: line.kuantitas,

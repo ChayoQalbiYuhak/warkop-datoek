@@ -11,7 +11,7 @@ Panduan penggunaan: [`docs/PANDUAN_PENGGUNAAN.md`](./docs/PANDUAN_PENGGUNAAN.md)
 
 ## Fitur Saat Ini
 
-- **Owner** — master menu (tambah/ubah/nonaktifkan), akun kasir
+- **Owner** — master menu (tambah/ubah/nonaktifkan/hapus), akun kasir
   (tambah/ubah/nonaktifkan), riwayat transaksi, validasi catatan stok, dan
   laporan penjualan per periode (Tunai vs QRIS, rekap harian, rekap kasir,
   menu terlaris, cetak laporan).
@@ -164,7 +164,7 @@ src/
 ├─ app/
 │  ├─ login/                # Halaman login
 │  ├─ (dashboard)/          # Layout + guard sesi
-│  │  ├─ master-menu/       # CRUD menu (soft delete)
+│  │  ├─ master-menu/       # CRUD menu (hapus aman via snapshot)
 │  │  ├─ akun-kasir/        # CRUD akun kasir (nonaktifkan)
 │  │  ├─ kasir/             # POS + pembayaran + struk
 │  │  ├─ riwayat/           # Riwayat & detail transaksi
@@ -205,7 +205,7 @@ prisma/
 | Endpoint | Akses | Fungsi |
 | :--- | :--- | :--- |
 | `POST /api/auth/login` · `POST /api/auth/logout` | publik / sesi | Autentikasi |
-| `/api/menu` | owner | CRUD master menu |
+| `/api/menu` | owner | CRUD master menu; `DELETE /api/menu/:id` menghapus menu |
 | `/api/users` | owner | CRUD akun kasir |
 | `/api/pos/menu` | kasir | Daftar menu aktif untuk POS |
 | `POST /api/transaksi` | kasir | Simpan transaksi |
@@ -238,7 +238,9 @@ prisma/
 
 ## Aturan Penting
 
-- Menu dan akun kasir **tidak dihapus permanen**; gunakan status `is_active`.
+- Menu boleh dihapus permanen oleh owner. Riwayat transaksi tetap utuh karena
+  detail transaksi menyimpan snapshot nama/harga dan `menu_id` menjadi `NULL`.
+  Akun kasir tidak dihapus permanen; gunakan status `is_active`.
 - Harga menggunakan `NUMERIC(12,2)` dan divalidasi > 0 di server.
 - Transaksi hanya boleh dibuat oleh kasir; owner hanya membaca riwayat.
 - Harga, nama menu, subtotal, dan total transaksi selalu dihitung ulang di server
