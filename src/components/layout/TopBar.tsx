@@ -22,7 +22,7 @@ export function TopBar({ title, user, onLogout }: TopBarProps) {
   const isOwner = user.role === 'owner';
 
   return (
-    <header className="sticky top-0 z-20 bg-cream/90 px-4 py-3 backdrop-blur-md md:px-6 md:py-4">
+    <header className="sticky top-0 z-20 bg-cream/90 px-4 py-3 backdrop-blur-md print:hidden md:px-6 md:py-4">
       <div className="flex items-center gap-3">
         <Logo className="w-[68px] shrink-0 rounded-xl p-1 shadow-soft md:hidden" />
         <div className="min-w-0 flex-1">

@@ -1,4 +1,6 @@
 import {
+  BoxesIcon,
+  ChartColumnIcon,
   ReceiptTextIcon,
   StoreIcon,
   UsersIcon,
@@ -17,11 +19,14 @@ export interface NavItem {
 export const navigation: Record<Role, NavItem[]> = {
   kasir: [
     { to: '/kasir', label: 'Kasir', shortLabel: 'Kasir', icon: StoreIcon },
-    { to: '/riwayat', label: 'Riwayat Transaksi', shortLabel: 'Riwayat', icon: ReceiptTextIcon }
+    { to: '/riwayat', label: 'Riwayat Transaksi', shortLabel: 'Riwayat', icon: ReceiptTextIcon },
+    { to: '/stok', label: 'Catatan Stok', shortLabel: 'Stok', icon: BoxesIcon }
   ],
   owner: [
     { to: '/master-menu', label: 'Master Menu', shortLabel: 'Menu', icon: UtensilsCrossedIcon },
     { to: '/akun-kasir', label: 'Akun Kasir', shortLabel: 'Akun', icon: UsersIcon },
-    { to: '/riwayat', label: 'Riwayat Transaksi', shortLabel: 'Riwayat', icon: ReceiptTextIcon }
+    { to: '/riwayat', label: 'Riwayat Transaksi', shortLabel: 'Riwayat', icon: ReceiptTextIcon },
+    { to: '/stok', label: 'Catatan Stok', shortLabel: 'Stok', icon: BoxesIcon },
+    { to: '/laporan', label: 'Laporan Penjualan', shortLabel: 'Laporan', icon: ChartColumnIcon }
   ]
 };

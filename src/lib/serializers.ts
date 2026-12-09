@@ -1,4 +1,4 @@
-import type { DetailTransaksi, Menu, Transaksi, User } from '@prisma/client';
+import type { DetailTransaksi, Menu, StokBahanBaku, Transaksi, User } from '@prisma/client';
 import { transactionCode } from '@/utils/date';
 import { fromPrismaKategori } from './menu-category';
 
@@ -58,5 +58,35 @@ export function toTransaksiDto(
         kuantitas: line.kuantitas,
         subtotal: Number(line.subtotal)
       }))
+  };
+}
+
+export function toStockNoteDto(
+  stok: StokBahanBaku & {
+    pencatat: Pick<User, 'id' | 'nama' | 'username'>;
+    validator: Pick<User, 'id' | 'nama' | 'username'> | null;
+  }
+) {
+  return {
+    id: stok.id.toString(),
+    namaBahan: stok.namaBahan,
+    catatan: stok.catatan,
+    status: stok.statusPembelian,
+    dicatatOleh: {
+      id: stok.pencatat.id.toString(),
+      nama: stok.pencatat.nama,
+      username: stok.pencatat.username
+    },
+    divalidasiOleh: stok.validator
+      ? {
+          id: stok.validator.id.toString(),
+          nama: stok.validator.nama,
+          username: stok.validator.username
+        }
+      : null,
+    createdAt: stok.createdAt.toISOString(),
+    updatedAt: stok.updatedAt.toISOString(),
+    divalidasiPada:
+      stok.statusPembelian === 'sudah_dibeli' ? stok.updatedAt.toISOString() : null
   };
 }

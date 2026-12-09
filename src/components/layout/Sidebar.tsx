@@ -12,7 +12,7 @@ export function Sidebar({ items }: { items: NavItem[] }) {
   const pathname = usePathname();
 
   return (
-    <aside className="fixed inset-y-4 left-4 z-30 hidden w-[96px] flex-col rounded-[28px] bg-white px-3 py-5 shadow-card md:flex xl:w-64 xl:px-5">
+    <aside className="fixed inset-y-4 left-4 z-30 hidden w-[96px] flex-col rounded-[28px] bg-white px-3 py-5 shadow-card print:hidden md:flex xl:w-64 xl:px-5">
       <div className="flex justify-center xl:justify-start">
         <Logo className="w-[72px] p-0 xl:w-[136px]" />
       </div>

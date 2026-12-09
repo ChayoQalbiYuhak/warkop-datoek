@@ -14,7 +14,8 @@ interface SegmentOption<T extends string> {
 
 interface SegmentedControlProps<T extends string> {
   options: SegmentOption<T>[];
-  value: T;
+  /** null berarti tidak ada segmen yang aktif (mis. periode kustom). */
+  value: T | null;
   onChange: (value: T) => void;
   layoutId: string;
   ariaLabel: string;

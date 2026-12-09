@@ -129,3 +129,20 @@ export const transactionCreateSchema = z.object({
 });
 
 export const TRANSACTION_DATE_PATTERN = /^\d{4}-\d{2}-\d{2}$/;
+
+export const stockCreateSchema = z.object({
+  namaBahan: z
+    .string()
+    .trim()
+    .min(1, 'Nama bahan wajib diisi.')
+    .max(100, 'Nama bahan maksimal 100 karakter.'),
+  catatan: z
+    .union([z.string().trim().max(500, 'Catatan maksimal 500 karakter.'), z.literal(''), z.null()])
+    .optional()
+});
+
+export const stockUpdateSchema = z.object({
+  status: z.literal('sudah_dibeli', {
+    errorMap: () => ({ message: 'Status stok tidak valid.' })
+  })
+});

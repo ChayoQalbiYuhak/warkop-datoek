@@ -88,6 +88,74 @@ export interface TransactionPayload {
   jumlahBayar?: number;
 }
 
+export type StockStatus = 'perlu_dibeli' | 'sudah_dibeli';
+
+export const STOCK_STATUS_LABELS: Record<StockStatus, string> = {
+  perlu_dibeli: 'Perlu dibeli',
+  sudah_dibeli: 'Sudah dibeli'
+};
+
+export interface StockActor {
+  id: string;
+  nama: string;
+  username: string;
+}
+
+export interface StockNoteRecord {
+  id: string;
+  namaBahan: string;
+  catatan: string | null;
+  status: StockStatus;
+  dicatatOleh: StockActor;
+  divalidasiOleh: StockActor | null;
+  createdAt: string;
+  updatedAt: string;
+  divalidasiPada: string | null;
+}
+
+export interface StockNotePayload {
+  namaBahan: string;
+  catatan?: string;
+}
+
+export interface ReportPaymentBucket {
+  count: number;
+  total: number;
+}
+
+export interface ReportDayBucket extends ReportPaymentBucket {
+  date: string;
+  cash: number;
+  qris: number;
+}
+
+export interface ReportCashierBucket extends ReportPaymentBucket {
+  id: string;
+  nama: string;
+  username: string;
+  cash: number;
+  qris: number;
+}
+
+export interface ReportTopMenu {
+  namaMenu: string;
+  kuantitas: number;
+  omzet: number;
+}
+
+export interface SalesReport {
+  from: string;
+  to: string;
+  generatedAt: string;
+  totalOmzet: number;
+  totalTransaksi: number;
+  cash: ReportPaymentBucket;
+  qris: ReportPaymentBucket;
+  days: ReportDayBucket[];
+  cashiers: ReportCashierBucket[];
+  topMenus: ReportTopMenu[];
+}
+
 export const MENU_CATEGORIES: MenuCategory[] = ['Kopi', 'Non-Kopi', 'Makanan', 'Snack'];
 
 export const ROLE_HOME: Record<Role, string> = {

@@ -1,21 +1,27 @@
 # Warkop Datoek — Sistem Informasi Manajemen Kasir & Inventaris
 
 Aplikasi web untuk membantu operasional Warkop Datoek: autentikasi berbasis peran
-(`owner` / `kasir`), pengelolaan master menu, pengelolaan akun kasir, POS, dan
-riwayat transaksi.
+(`owner` / `kasir`), pengelolaan master menu, akun kasir, POS, riwayat transaksi,
+catatan stok bahan baku, serta laporan penjualan dan tutup buku.
 
 Dokumen perencanaan: [`sprint_planning_warkop_datoek.md`](./sprint_planning_warkop_datoek.md)
+
+Panduan penggunaan: [`docs/PANDUAN_PENGGUNAAN.md`](./docs/PANDUAN_PENGGUNAAN.md)
+· Hasil pengujian: [`docs/HASIL_PENGUJIAN.md`](./docs/HASIL_PENGUJIAN.md)
 
 ## Fitur Saat Ini
 
 - **Owner** — master menu (tambah/ubah/nonaktifkan), akun kasir
-  (tambah/ubah/nonaktifkan), dan riwayat transaksi.
+  (tambah/ubah/nonaktifkan), riwayat transaksi, validasi catatan stok, dan
+  laporan penjualan per periode (Tunai vs QRIS, rekap harian, rekap kasir,
+  menu terlaris, cetak laporan).
 - **Kasir** — POS: pilih menu, atur kuantitas, bayar tunai/QRIS, cetak struk,
-  dan lihat riwayat transaksi.
+  lihat riwayat transaksi, dan catat bahan baku yang menipis.
 - Harga dan total transaksi dihitung ulang di server lalu disimpan sebagai
   snapshot (`nama_menu_snapshot`, `harga_satuan`), sehingga perubahan master menu
   tidak mengubah riwayat lama.
 - QRIS diverifikasi manual oleh kasir (belum memakai payment gateway).
+- Laporan penjualan memakai rentang tanggal WIB dan dapat dicetak lewat browser.
 
 ## Tech Stack
 
@@ -110,6 +116,24 @@ karena Prisma terhubung sebagai role `postgres` yang melewati RLS.
    Supabase **sebelum** deploy versi baru.
 5. `.env` tidak ikut ter-commit; isi variabel hanya lewat dashboard Vercel.
 
+### Checklist Go-Live
+
+- [ ] `AUTH_SECRET` produksi diisi string acak minimal 32 karakter.
+- [ ] `npm run db:deploy` sudah dijalankan ke database produksi.
+- [ ] `npm run db:seed` dijalankan dengan `SEED_OWNER_PASSWORD` dan
+      `SEED_KASIR_PASSWORD` yang kuat (bukan password bawaan).
+- [ ] Login owner dan kasir di domain HTTPS Vercel berhasil.
+- [ ] Uji satu transaksi Tunai dan satu transaksi QRIS, lalu cetak struk.
+- [ ] Buka `/stok`: kasir dapat mencatat, owner dapat memvalidasi.
+- [ ] Buka `/laporan`: angka Tunai/QRIS sesuai transaksi uji, cetak laporan.
+- [ ] Password database Supabase sudah dirotasi dan tidak dibagikan di chat.
+- [ ] Backup otomatis Supabase aktif.
+- [ ] Hentikan pemakaian akun seed default; ganti password lewat menu akun.
+
+Rollback: buka **Deployments** di Vercel, pilih deployment stabil terakhir, lalu
+**Promote to Production**. Sprint 3 tidak menambah migrasi baru, sehingga rollback
+kode tidak memerlukan perubahan skema.
+
 ## Akun Awal (dari seed)
 
 | Peran | Username | Password |
@@ -143,16 +167,23 @@ src/
 │  │  ├─ master-menu/       # CRUD menu (soft delete)
 │  │  ├─ akun-kasir/        # CRUD akun kasir (nonaktifkan)
 │  │  ├─ kasir/             # POS + pembayaran + struk
-│  │  └─ riwayat/           # Riwayat & detail transaksi
-│  └─ api/                  # Route handler auth, menu, users, pos, transaksi
+│  │  ├─ riwayat/           # Riwayat & detail transaksi
+│  │  ├─ stok/              # Catatan stok bahan baku
+│  │  └─ laporan/           # Laporan penjualan & tutup buku
+│  └─ api/                  # Route handler auth, menu, users, pos, transaksi, stok, laporan
 ├─ components/
 │  ├─ ui/                   # Button, Modal, input, dsb.
 │  ├─ menu/ user/ layout/   # Sprint 1
 │  ├─ pos/                  # POS, keranjang, pembayaran, struk
-│  └─ transactions/         # Tabel & detail riwayat
+│  ├─ transactions/         # Tabel & detail riwayat
+│  ├─ stock/                # Form & daftar catatan stok
+│  └─ reports/              # Ringkasan, rekap harian/kasir, menu terlaris
 ├─ hooks/usePosCart.ts      # State keranjang POS
 ├─ lib/                     # Prisma, session, guard, validasi, serializer
 └─ middleware.ts            # Proteksi route & API per peran
+docs/
+├─ PANDUAN_PENGGUNAAN.md    # Panduan operasional owner & kasir
+└─ HASIL_PENGUJIAN.md       # Catatan pengujian Sprint 3
 prisma/
 ├─ schema.prisma            # 5 entitas utama
 ├─ migrations/              # SQL migrasi + RLS Supabase
@@ -179,6 +210,31 @@ prisma/
 | `/api/pos/menu` | kasir | Daftar menu aktif untuk POS |
 | `POST /api/transaksi` | kasir | Simpan transaksi |
 | `GET /api/transaksi` | owner + kasir | Riwayat transaksi (`?date=YYYY-MM-DD`, `?q=`) |
+| `GET /api/stok` | owner + kasir | Daftar catatan stok (`?status=perlu_dibeli`) |
+| `POST /api/stok` | kasir | Catat bahan yang menipis |
+| `PATCH /api/stok/:id` | owner | Tandai bahan sudah dibeli |
+| `GET /api/laporan` | owner | Rekap penjualan (`?from=YYYY-MM-DD&to=YYYY-MM-DD`) |
+
+## Alur Catatan Stok
+
+1. Kasir membuka `/stok`, mengisi nama bahan dan keterangan (opsional), lalu
+   menekan **Catat Bahan**. Status awal selalu `perlu_dibeli`.
+2. Owner membuka `/stok`, meninjau daftar belanja, lalu menekan
+   **Tandai Sudah Dibeli**. Server mencatat owner yang memvalidasi.
+3. Catatan yang sudah dibeli tetap tersimpan sebagai riwayat, tidak dihapus.
+4. Hanya kasir yang boleh membuat catatan dan hanya owner yang boleh
+   memvalidasi status.
+
+## Alur Laporan & Tutup Buku
+
+1. Owner membuka `/laporan`, memilih periode **Hari Ini**, **7 Hari**,
+   **Bulan Ini**, atau rentang tanggal kustom.
+2. Ringkasan menampilkan total omzet, jumlah transaksi, total Tunai, total QRIS,
+   rekap harian, rekap kasir, dan menu terlaris.
+3. Gunakan **Ringkasan Tutup Buku** untuk mencocokkan uang laci (Tunai) dan
+   mutasi rekening (QRIS).
+4. Tombol **Cetak Laporan** membuka dialog print browser; hanya area laporan
+   yang ikut tercetak.
 
 ## Aturan Penting
 
@@ -189,5 +245,8 @@ prisma/
   dan disimpan sebagai snapshot, bukan dipercaya dari client.
 - Pembayaran tunai mensyaratkan `jumlah_bayar >= total`; QRIS dicatat sebesar
   total setelah konfirmasi manual kasir.
+- Catatan stok tidak dihapus; status `perlu_dibeli` berubah menjadi
+  `sudah_dibeli` setelah divalidasi owner.
+- Laporan penjualan hanya dapat dibuka owner dan memakai hari kalender WIB.
 - Password di-hash bcrypt dan tidak pernah dikembalikan oleh API.
 - Hak akses diperiksa di middleware dan di setiap Route Handler.

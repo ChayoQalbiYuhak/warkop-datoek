@@ -4,7 +4,14 @@ import { SESSION_COOKIE, verifySessionToken } from '@/lib/session-token';
 const PUBLIC_PAGES = ['/login'];
 const PUBLIC_APIS = ['/api/auth/login', '/api/auth/logout'];
 
-const OWNER_PREFIXES = ['/master-menu', '/akun-kasir', '/api/menu', '/api/users'];
+const OWNER_PREFIXES = [
+  '/master-menu',
+  '/akun-kasir',
+  '/laporan',
+  '/api/menu',
+  '/api/users',
+  '/api/laporan'
+];
 const KASIR_PREFIXES = ['/kasir', '/api/pos'];
 
 function isPrefixed(pathname: string, prefixes: string[]) {

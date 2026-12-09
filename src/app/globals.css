@@ -28,12 +28,18 @@ input[type='date']::-webkit-calendar-picker-indicator {
 }
 
 @media print {
+  body {
+    background: #fff;
+  }
+
   body * {
     visibility: hidden;
   }
 
   .print-receipt,
-  .print-receipt * {
+  .print-receipt *,
+  .print-report,
+  .print-report * {
     visibility: visible;
   }
 
@@ -44,7 +50,21 @@ input[type='date']::-webkit-calendar-picker-indicator {
     box-shadow: none !important;
   }
 
+  .print-report {
+    width: 100%;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  .print-report * {
+    box-shadow: none !important;
+  }
+
+  .print-report .sticky {
+    position: static !important;
+  }
+
   @page {
-    margin: 4mm;
+    margin: 8mm;
   }
 }

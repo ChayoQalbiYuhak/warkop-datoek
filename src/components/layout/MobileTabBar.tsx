@@ -12,7 +12,7 @@ export function MobileTabBar({ items }: { items: NavItem[] }) {
   return (
     <nav
       aria-label="Menu utama"
-      className="fixed inset-x-3 bottom-3 z-30 flex gap-1 rounded-[24px] bg-white p-1.5 shadow-lift md:hidden"
+      className="fixed inset-x-3 bottom-3 z-30 flex gap-1 rounded-[24px] bg-white p-1.5 shadow-lift print:hidden md:hidden"
     >
       {items.map((item) => {
         const active = pathname.startsWith(item.to);
